@@ -99,6 +99,7 @@ Check whether:
 - [Lab Guide (PDF)](docs/tcp-reset-injection-lab-guide.pdf)
 - [Network Architecture](docs/architecture.md)
 - [Security Analysis](docs/security_analysis.md)
+- [Developer Guide -- Setup & Testing](docs/DEVELOPMENT.md)
 
 ## Project Status
 
