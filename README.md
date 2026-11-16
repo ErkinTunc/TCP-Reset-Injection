@@ -1,41 +1,114 @@
 # TCP Reset Injection — Network Security Lab
 
-**A hands-on cybersecurity project exploring TCP packet injection, connection disruption, and network defense mechanisms.**
+**Can a single forged TCP packet disrupt a legitimate network connection?**
+
+A hands-on network security lab exploring TCP RST injection, packet spoofing, and connection disruption using **Python, Scapy, and Wireshark**.
 
 ## Overview
 
-This project investigates how forged TCP RST packets can terminate legitimate TCP connections.
+This project demonstrates how forged TCP Reset (RST) packets can terminate established connections when accepted by the receiving system.
 
-The objective is to simulate the attack in an isolated Linux environment, analyze network traffic, and evaluate mitigation strategies.
+Through a controlled simulation, we explore TCP sequence validation, analyze network traffic, and examine mechanisms that protect against connection disruption.
+
+**Key concepts:** TCP/IP, Packet Injection, IP Spoofing, Network Security, Denial of Service.
 
 ## Tech Stack
 
-- **Linux** — Network environment and testing
-- **Python & Scapy** — Packet crafting and injection
-- **Wireshark** — Network traffic analysis
-- **TCP/IP** — Transport-layer security
+- **Linux (Ubuntu/Debian)** — Isolated laboratory environment
+- **Python 3 & Scapy** — TCP packet crafting and injection
+- **Wireshark** — Packet capture and traffic analysis
 
-## Lab Workflow
+## Getting Started
 
-1. Establish a legitimate TCP connection.
-2. Simulate a TCP RST injection attack.
-3. Capture and analyze traffic with Wireshark.
-4. Evaluate attack conditions and defensive mechanisms.
+### 1. Installation
+
+Clone the repository:
+
+```bash
+git clone https://github.com/ErkinTunc/TCP-Reset-Injection-lab.git
+cd TCP-Reset-Injection-lab
+```
+
+Install dependencies:
+
+```bash
+sudo apt update
+sudo apt install python3-venv wireshark
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+### 2. Run the Lab
+
+Use three Linux machines on an isolated virtual network:
+
+| Machine | Role |
+|---|---|
+| Server | Hosts the TCP service |
+| Client | Establishes a legitimate connection |
+| Attacker | Simulates TCP RST injection |
+
+Configure the laboratory IP addresses and TCP port as required by the scripts.
+
+**Step 1 — Start the server**
+
+```bash
+python3 src/tcp_server.py
+```
+
+**Step 2 — Connect the client**
+
+```bash
+python3 src/tcp_client.py
+```
+
+**Step 3 — Monitor traffic**
+
+Start Wireshark on the server's network interface. To identify TCP Reset packets, apply:
+
+```text
+tcp.flags.reset == 1
+```
+
+**Step 4 — Simulate the attack**
+
+On the attacker machine:
+
+```bash
+sudo .venv/bin/python src/rst_simulation.py
+```
+
+### 3. Verify the Result
+
+Check whether:
+
+1. Wireshark captures the injected TCP RST packet.
+2. The receiving system accepts or rejects the packet.
+3. The legitimate TCP connection is interrupted.
+
+**Important:** Capturing an RST packet does not necessarily mean the attack succeeded. TCP sequence validation and security mechanisms may prevent the connection from being reset.
 
 ## Documentation
 
-[Project Report (PDF)](docs/tcp-reset-injection-lab-guide.pdf)
+- [Lab Guide (PDF)](docs/tcp-reset-injection-lab-guide.pdf)
+- [Network Architecture](docs/architecture.md)
+- [Security Analysis](docs/security_analysis.md)
 
 ## Project Status
 
-In development — Academic network security project.
+**In Development** — Academic network security laboratory.
 
-## Team
+Simulation results and packet captures will be documented after testing.
 
-Erkin Tunc BOYA · Miroslav PENKOV · Mohamed Rayen TOUATI
+## Contributors
+
+- [Erkin Tunc BOYA](https://github.com/ErkinTunc)
+- [Miroslav PENKOV](https://github.com/PENKOV-Miroslav)
+- [Mohamed Rayen TOUATI](https://github.com/RaYenTouati)
 
 **Université Clermont Auvergne — ISIMA | Master's in Computer Science**
 
 ---
 
-*All experiments are conducted in isolated, authorized laboratory environments.*
+*For educational purposes only. All experiments must be conducted in isolated, authorized environments.*
