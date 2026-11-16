@@ -1,4 +1,4 @@
-"""Periodic TCP client for observing a long-lived connection in Wireshark."""
+"""Periodic TCP client for observing a persistent connection in Wireshark."""
 
 import argparse
 import logging
@@ -6,10 +6,12 @@ import socket
 import time
 
 MAX_MESSAGE_SIZE = 1024
+MAX_RESPONSE_SIZE = MAX_MESSAGE_SIZE + len(b"ACK ")
 LOGGER = logging.getLogger(__name__)
 
 
 def run_client(host: str, port: int, interval: float) -> None:
+    """Send numbered PING messages and log each server response."""
     with socket.create_connection((host, port), timeout=5) as connection:
         connection.settimeout(10)
         LOGGER.info("Connected: %s -> %s", connection.getsockname(), connection.getpeername())
@@ -19,17 +21,18 @@ def run_client(host: str, port: int, interval: float) -> None:
             while True:
                 message = f"PING {sequence}\n"
                 connection.sendall(message.encode("utf-8"))
-                LOGGER.info("Sent: %s", message.strip())
+                LOGGER.info("Sent: %s", message[:-1])
 
-                response = reader.readline(MAX_MESSAGE_SIZE + 1)
+                response = reader.readline(MAX_RESPONSE_SIZE + 1)
                 if not response:
                     LOGGER.warning("Server closed the connection")
                     return
-                if len(response) > MAX_MESSAGE_SIZE or not response.endswith(b"\n"):
+
+                if len(response) > MAX_RESPONSE_SIZE or not response.endswith(b"\n"):
                     LOGGER.error("Invalid response frame")
                     return
 
-                LOGGER.info("Received: %s", response.decode("utf-8").rstrip("\n"))
+                LOGGER.info("Received: %s", response[:-1].decode("utf-8"))
                 sequence += 1
                 time.sleep(interval)
 
@@ -43,7 +46,11 @@ def main() -> None:
     if args.interval <= 0:
         parser.error("--interval must be greater than 0")
 
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s", datefmt="%H:%M:%S")
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s %(levelname)s %(message)s",
+        datefmt="%H:%M:%S",
+    )
     try:
         run_client(args.host, args.port, args.interval)
     except KeyboardInterrupt:

@@ -1,15 +1,15 @@
-"""Small TCP echo server for an isolated network-security lab."""
+"""TCP server for the isolated RST injection lab."""
 
 import argparse
 import logging
 import socket
 
-MAX_MESSAGE_SIZE = 1024
+MAX_MESSAGE_SIZE = 1024  # Including the terminating newline.
 LOGGER = logging.getLogger(__name__)
 
 
 def handle_client(connection: socket.socket, address: tuple[str, int]) -> None:
-    """Read newline-delimited messages and reply over the same connection."""
+    """Reply to newline-delimited messages until the client disconnects."""
     LOGGER.info("Client connected: %s:%d", *address)
 
     try:
@@ -25,7 +25,7 @@ def handle_client(connection: socket.socket, address: tuple[str, int]) -> None:
                     return
 
                 try:
-                    message = payload.decode("utf-8").rstrip("\n")
+                    message = payload[:-1].decode("utf-8")
                 except UnicodeDecodeError:
                     LOGGER.warning("Received invalid UTF-8; closing connection")
                     return
@@ -37,6 +37,7 @@ def handle_client(connection: socket.socket, address: tuple[str, int]) -> None:
 
 
 def run_server(host: str, port: int) -> None:
+    """Serve one client at a time on the configured TCP port."""
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as server:
         server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         server.bind((host, port))
@@ -49,12 +50,16 @@ def run_server(host: str, port: int) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="TCP echo server for a controlled lab")
-    parser.add_argument("--host", default="127.0.0.1", help="Interface to bind (default: loopback)")
-    parser.add_argument("--port", type=int, default=9000, help="TCP port (default: 9000)")
+    parser = argparse.ArgumentParser(description="TCP server for a controlled lab")
+    parser.add_argument("--host", default="127.0.0.1", help="Interface to bind")
+    parser.add_argument("--port", type=int, default=9000, help="TCP port")
     args = parser.parse_args()
 
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s", datefmt="%H:%M:%S")
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s %(levelname)s %(message)s",
+        datefmt="%H:%M:%S",
+    )
     try:
         run_server(args.host, args.port)
     except KeyboardInterrupt:
