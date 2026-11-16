@@ -1,0 +1,4 @@
+# TCP Reset Injection Lab
+# Python dependencies
+
+scapy>=2.6,<3.0
