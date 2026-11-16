@@ -1,4 +1,5 @@
-# TCP Reset Injection — Network Security Lab
+
+# TCP Reset Injection - Network Security Lab
 
 **Can a single forged TCP packet disrupt a legitimate network connection?**
 
@@ -14,9 +15,9 @@ Through a controlled simulation, we explore TCP sequence validation, analyze net
 
 ## Tech Stack
 
-- **Linux (Ubuntu/Debian)** — Isolated laboratory environment
-- **Python 3 & Scapy** — TCP packet crafting and injection
-- **Wireshark** — Packet capture and traffic analysis
+- **Linux (Ubuntu/Debian):** Isolated laboratory environment
+- **Python 3 & Scapy:** TCP packet crafting and injection
+- **Wireshark:** Packet capture and traffic analysis
 
 ## Getting Started
 
@@ -39,31 +40,35 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### 2. Run the Lab
+## 2. Run the Lab
 
-Use three Linux machines on an isolated virtual network:
+<p align="center">
+  Use three Linux machines on an isolated virtual network:
+</p>
 
-| Machine | Role |
-|---|---|
-| Server | Hosts the TCP service |
-| Client | Establishes a legitimate connection |
-| Attacker | Simulates TCP RST injection |
+<p align="center">
+  <img src="docs/imgs/lab-machines.svg"
+       alt="Laboratory machines and roles"
+       width="630">
+</p>
 
-Configure the laboratory IP addresses and TCP port as required by the scripts.
+<p align="center">
+  Configure the laboratory IP addresses and TCP port as required by the scripts.
+</p>
 
-**Step 1 — Start the server**
+**Step 1: Start the server**
 
 ```bash
 python3 src/tcp_server.py
 ```
 
-**Step 2 — Connect the client**
+**Step 2: Connect the client**
 
 ```bash
 python3 src/tcp_client.py
 ```
 
-**Step 3 — Monitor traffic**
+**Step 3: Monitor traffic**
 
 Start Wireshark on the server's network interface. To identify TCP Reset packets, apply:
 
@@ -71,7 +76,7 @@ Start Wireshark on the server's network interface. To identify TCP Reset packets
 tcp.flags.reset == 1
 ```
 
-**Step 4 — Simulate the attack**
+**Step 4: Simulate the attack**
 
 On the attacker machine:
 
@@ -97,7 +102,7 @@ Check whether:
 
 ## Project Status
 
-**In Development** — Academic network security laboratory.
+**In Development:** Academic network security laboratory.
 
 Simulation results and packet captures will be documented after testing.
 
@@ -107,7 +112,7 @@ Simulation results and packet captures will be documented after testing.
 - [Miroslav PENKOV](https://github.com/PENKOV-Miroslav)
 - [Mohamed Rayen TOUATI](https://github.com/RaYenTouati)
 
-**Université Clermont Auvergne — ISIMA | Master's in Computer Science**
+**Université Clermont Auvergne | ISIMA | Master's in Computer Science**
 
 ---
 
