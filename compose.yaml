@@ -14,7 +14,11 @@ services:
       - --port
       - "9000"
     healthcheck:
-      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 9000), 2).close()"]
+      test:
+        - CMD
+        - python
+        - -c
+        - "import sys; sys.exit(0 if any(line.split()[1].endswith(':2328') and line.split()[3] == '0A' for line in open('/proc/net/tcp').readlines()[1:]) else 1)"
       interval: 5s
       timeout: 3s
       retries: 5
