@@ -71,9 +71,9 @@ class LabGUI:
         self._configure_style()
         self._create_menu()
         self._create_header()
-        self._create_notebook()
-        self._create_log_panel()
         self._create_status_bar()
+        self._create_log_panel()
+        self._create_notebook()
 
         self._build_dashboard_tab()
         self._build_local_tab()
