@@ -1,4 +1,3 @@
-
 """Compare FIN/RST TCP termination and simulate a TCP RST injection
 in an isolated three-machine laboratory.
 """
@@ -144,7 +143,7 @@ def run_local_experiments(mode: str) -> None:
 
 
 # ---------------------------------------------------------------------
-# New TP functionality: forged RST packet using Scapy
+# TP injection: forged RST packet using Scapy
 # ---------------------------------------------------------------------
 
 def validate_injection_arguments(
@@ -203,9 +202,6 @@ def run_injection(
             "The Scapy injection mode must be run from Linux "
             "on machine M (10.10.0.30)."
         )
-
-    if not send_packet:
-        print("Preparation only: no packet will be sent.")
 
     if send_packet and not confirm_isolated_lab:
         raise RuntimeError(
@@ -307,6 +303,16 @@ def main() -> None:
     )
 
     args = parser.parse_args()
+
+    if args.mode != "inject" and (
+        args.send
+        or args.client_port is not None
+        or args.seq is not None
+        or args.iface is not None
+    ):
+        parser.error(
+            "--client-port/--seq/--iface/--send require --mode inject"
+        )
 
     if args.mode == "inject":
         missing = [
