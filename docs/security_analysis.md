@@ -1,47 +1,37 @@
-# TCP reset: security analysis
+# Security Analysis
 
-## What is a TCP reset?
+## TCP Reset
 
-TCP uses flags to manage a connection. FIN ends one direction of communication cleanly. RST (Reset) aborts the connection when accepted.
+TCP uses the FIN flag to close a connection gracefully and the RST flag to terminate it abruptly when accepted.
 
-## Why is it a security problem?
+A forged RST segment can interrupt an established connection. The main security property affected is availability.
 
-A forged RST can impersonate a legitimate peer. If accepted, it can interrupt an established TCP session without reading its data.
+## Impact
 
-The main impact is **availability**: a denial of service (DoS).
+- Interrupted communication
+- Disrupted data transfers
+- Denial of service (DoS)
 
-<div align="center">
+A TCP reset does not provide access to the transmitted data.
 
-```mermaid
-flowchart TD
-    A[Established TCP connection] --> B[RST received]
-    B --> C{TCP validation}
-    C -->|Accepted| D[Connection interrupted]
-    C -->|Rejected| E[Connection remains open]
-    E -.-> F[Challenge ACK in some cases]
-    style D fill:#fce8e6,stroke:#b42318,color:#702018
-    style E fill:#e6f4ea,stroke:#218739,color:#14532d
-```
+## Protection Mechanisms
 
-</div>
-
-## How can we reduce the risk?
-
-| Protection | Purpose |
+| Mechanism | Purpose |
 |---|---|
-| RFC 5961 | Stricter reset validation; challenge ACK in certain cases. |
-| Anti-spoofing filters | Reduce packets with forged source addresses. |
-| IPsec / TCP-AO | Authenticate protected network traffic or TCP segments. |
+| RFC 5961 | Stricter validation of TCP reset segments |
+| Anti-spoofing | Reduces packets with forged source addresses |
+| IPsec | Protects network-layer communication |
+| TCP-AO | Authenticates TCP segments |
 
-TLS protects application data but does not authenticate TCP reset flags.
+TLS protects application data but does not prevent TCP connection resets.
 
-## What should we observe?
+## Limitations
 
-Compare the Wireshark capture with the application logs. Seeing an RST alone does not prove an attack succeeded. Legitimate resets also occur.
+The presence of an RST segment in a network capture does not necessarily mean that an attack succeeded. Legitimate TCP resets also occur.
 
-The lab studies the protocol behavior; it does not yet demonstrate exploitation of a specific CVE.
+This project studies a protocol-level attack rather than a specific CVE.
 
 ## References
 
 - [RFC 9293 — TCP](https://www.rfc-editor.org/rfc/rfc9293.html)
-- [RFC 5961 — TCP robustness](https://www.rfc-editor.org/rfc/rfc5961.html)
+- [RFC 5961 — TCP Robustness](https://www.rfc-editor.org/rfc/rfc5961.html)
