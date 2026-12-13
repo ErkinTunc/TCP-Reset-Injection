@@ -213,7 +213,7 @@ def run_injection(
         )
 
     try:
-        from scapy.all import get_if_addr, send
+        from scapy.all import TCP, get_if_addr, send
     except ImportError as exc:
         raise RuntimeError(
             "Scapy is required. Install it with: "
