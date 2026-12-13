@@ -1,53 +1,103 @@
-# Lab — TCP Reset Injection
+# TCP Reset Injection Lab
 
 **Estimated duration:** 20 minutes
 
 ## Objective
 
-Understand how TCP connections are terminated and why forged reset packets can affect network availability.
+Understand TCP reset injection, observe TCP connection behavior and discuss its impact on network availability.
 
-## 1. Environment
+## 1. Environment Setup
 
-The lab uses Docker to provide an isolated network with three components:
+The lab runs inside an isolated Docker network.
 
-- **Server:** receives messages from the client.
-- **Client:** communicates with the server.
-- **Observer:** observes network activity.
+<div align="center">
+  <img src="imgs/docker-architecture.svg" alt="Lab architecture" width="650">
+</div>
 
-All experiments must remain within the laboratory environment.
+Start the client and server from the project root:
 
-## 2. Normal TCP communication
+```bash
+docker compose up -d server client
+```
 
-Observe the communication between the client and the server.
+Check the service status:
 
-Open the provided capture `01-normal-tcp-communication.pcapng` in Wireshark.
+```bash
+docker compose ps
+```
 
-**Question 1:** Which TCP flags appear during connection establishment?
+<div align="center">
+  <img src="imgs/docker-services.png" alt="Docker services" width="750">
+</div>
 
-**Question 2:** How can you determine that data is being exchanged?
+## 2. Normal TCP Communication
 
-## 3. Connection termination
+Display the application logs:
 
-Compare the following captures:
+```bash
+docker compose logs client server
+```
 
-- `02-graceful-tcp-termination.pcapng`
-- `03-abortive-tcp-termination.pcap`
+<div align="center">
+  <img src="imgs/docker-logs.png" alt="Application logs" width="550">
+</div>
 
-**Question 3:** What is the difference between FIN and RST?
+Open the [normal TCP capture](captures/01-normal-tcp-communication.pcapng) in Wireshark.
 
-**Question 4:** How does an abrupt connection termination affect the application?
+<div align="center">
+  <img src="imgs/tcp-handshake.png" alt="TCP handshake" width="850">
+  <p><i>TCP handshake captured during a local test.</i></p>
+</div>
 
-## 4. Security analysis
+**Q1.** Which TCP flags are used to establish a connection?
 
-TCP reset injection can interrupt an established connection when a forged reset segment is accepted.
+**Q2.** How can you identify data exchanged between the client and server?
 
-**Question 5:** Which security property is affected by this attack?
+## 3. Connection Termination
 
-**Question 6:** Does receiving an RST segment always result in connection termination?
+Open and compare the following captures:
 
-**Question 7:** Does TLS prevent TCP reset injection?
+- [Graceful termination](captures/02-graceful-tcp-termination.pcapng)
+- [Abortive termination](captures/03-abortive-tcp-termination.pcap)
+
+<div align="center">
+  <img src="imgs/graceful-termination.png" alt="Graceful TCP termination" width="850">
+  <p><i>Connection termination during a local test.</i></p>
+</div>
+
+**Q3.** What is the difference between FIN and RST?
+
+**Q4.** What happens when a TCP connection is reset?
+
+## 4. TCP Reset Injection
+
+A forged RST segment can interrupt an established TCP connection if accepted by the receiving system.
+
+Observe the instructor's demonstration and compare the network capture with the application logs.
+
+**Q5.** What distinguishes a legitimate reset from a forged reset?
+
+**Q6.** What evidence confirms that a connection has been interrupted?
+
+**Q7.** Does every received RST segment terminate a connection?
+
+## 5. Security Analysis
+
+**Q8.** Which security property is affected by TCP reset injection?
+
+**Q9.** Does TLS prevent TCP reset injection?
+
+**Q10.** How can the risk of forged TCP resets be reduced?
+
+## 6. Cleanup
+
+Stop the laboratory containers:
+
+```bash
+docker compose down
+```
 
 ## References
 
-- RFC 9293 — Transmission Control Protocol
-- RFC 5961 — Improving TCP's Robustness to Blind In-Window Attacks
+- [RFC 9293 - TCP](https://www.rfc-editor.org/rfc/rfc9293.html)
+- [RFC 5961 - TCP Robustness](https://www.rfc-editor.org/rfc/rfc5961.html)

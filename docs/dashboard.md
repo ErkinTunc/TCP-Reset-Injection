@@ -1,26 +1,42 @@
 # Dashboard
 
-The project includes a graphical interface built with Tkinter to simplify interaction with the laboratory.
+The project includes a graphical interface built with Tkinter to manage the client and server processes and display application logs.
+
+<div align="center">
+  <img src="imgs/dashboard.png" alt="TCP lab dashboard" width="850">
+  <p><i>Dashboard running in local mode.</i></p>
+</div>
 
 ## Requirements
 
 - Python 3.10+
 - Tkinter
 
-On Debian or Ubuntu, Tkinter can be installed separately if required.
+On Ubuntu or Debian, install Tkinter if it is missing:
+
+```bash
+sudo apt install python3-tk
+```
+
+## Launch
+
+Open the project in PyCharm and select the configured Python interpreter.
+
+Run `src/ui/lab_gui.py`.
 
 ## Local Mode
 
-The dashboard provides an interface for managing the client and server processes and displaying their application logs.
+The dashboard allows users to:
+
+- Start and stop the client and server.
+- Observe application messages.
+- Monitor connection status.
+- View application logs.
 
 ## Implementation
 
-The graphical interface is located in `src/ui/`.
+The interface uses the existing Python scripts as subprocesses.
 
-It uses the existing Python scripts as subprocesses rather than implementing a separate TCP communication mechanism.
+The dashboard is optional and does not replace Wireshark for packet analysis.
 
-## Limitations
-
-The dashboard is optional and does not replace Wireshark for network packet analysis.
-
-The main lab instructions are available in [LAB.md](LAB.md).
+For the Docker-based exercise, follow the [Lab Guide](LAB.md).

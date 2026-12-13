@@ -1,38 +1,54 @@
 # Lab Architecture
 
-The lab runs inside an isolated Docker network. Docker Compose manages three services: `client`, `server` and `observer`.
+The lab runs inside an isolated Docker network managed by Docker Compose.
+
+<div align="center">
+  <img src="imgs/docker-architecture.svg" alt="Docker lab architecture" width="750">
+  <p><i>Docker laboratory architecture.</i></p>
+</div>
 
 ## Components
 
+<div align="center">
+
 | Service | Role |
 |---|---|
-| Client | Sends messages to the server. |
+| Client | Sends periodic messages. |
 | Server | Receives messages and sends responses. |
-| Observer | Used to study TCP communication and reset scenarios. |
+| Observer | Provides a separate environment for observation. |
+
+</div>
 
 ## Network
 
-The containers communicate through a private Docker network. No ports are exposed to the host.
+All three containers belong to an internal Docker network.
+
+- No published ports.
+- No host networking.
+- Restricted observer capabilities.
 
 ## Communication
 
-The client periodically sends messages to the server:
+The client and server exchange messages over an established TCP connection.
 
-```
+```text
 Client: PING 1
 Server: ACK PING 1
 Client: PING 2
 Server: ACK PING 2
 ```
 
-The communication takes place over an established TCP connection.
-
-Note that `ACK PING` is an application-level response, not a TCP ACK flag.
+`ACK PING` is an application-level response, not a TCP ACK flag.
 
 ## Observation
 
-Application logs and network captures are used to study connection behavior and distinguish normal termination from abrupt termination.
+Application logs and Wireshark captures are used to analyze TCP communication and connection termination.
 
-The provided captures are available in `docs/captures/`.
+Packet captures are available in [captures/](captures/).
 
-All experiments must remain within the isolated lab environment.
+The observer does not automatically have access to all network traffic.
+
+## Related Documentation
+
+- [Lab Guide](LAB.md)
+- [Security Analysis](security_analysis.md)

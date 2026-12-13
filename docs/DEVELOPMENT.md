@@ -8,7 +8,7 @@
 
 ## Local Setup
 
-Create a Python virtual environment from the project root.
+From the project root, create a Python virtual environment:
 
 ```bash
 python3 -m venv .venv
@@ -16,21 +16,28 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
+For the Docker-based lab, follow the [Lab Guide](LAB.md).
+
 ## Project Structure
+
+<div align="center">
 
 | Path | Description |
 |---|---|
 | `src/` | TCP laboratory implementation |
 | `src/ui/` | Graphical interface |
 | `tests/` | Automated tests |
-| `docs/` | Project documentation |
-| `docs/captures/` | Network traffic captures |
-| `compose.yaml` | Docker service configuration |
-| `Dockerfile` | Container image configuration |
+| `docs/` | Documentation |
+| `docs/captures/` | Network captures |
+| `docs/imgs/` | Diagrams and screenshots |
+| `compose.yaml` | Docker configuration |
+| `Dockerfile` | Container image |
+
+</div>
 
 ## Testing
 
-Run the test suite from the project root.
+Run the test suite from the project root:
 
 ```bash
 python -m unittest discover -s tests -v
@@ -38,24 +45,28 @@ python -m unittest discover -s tests -v
 
 ## Continuous Integration
 
-GitHub Actions runs the automated tests on pushes and pull requests to the main branch.
+GitHub Actions runs the automated tests on pushes and pull requests to the `main` branch.
 
-Results are available in the Actions tab of the repository.
-
-## Validation
-
-Before submitting changes, verify that:
-
-- The client and server communicate correctly.
-- Automated tests pass.
-- Network captures match the observed application behavior.
-- The laboratory network remains isolated.
+The workflow is defined in [main.yml](../.github/workflows/main.yml).
 
 ## Troubleshooting
 
+<div align="center">
+
 | Problem | Check |
 |---|---|
-| Docker is unavailable | Docker installation and service status |
+| Docker unavailable | Docker service status |
 | Python import error | Virtual environment and dependencies |
 | Tests fail | Test output and application logs |
-| Capture cannot be opened | Wireshark installation and file path |
+| Capture unavailable | File path and Wireshark installation |
+
+</div>
+
+## Validation
+
+Before submitting changes, check that the tests pass, the client and server communicate correctly and the laboratory network remains isolated.
+
+## Related Documentation
+
+- [Lab Architecture](architecture.md)
+- [Dashboard](dashboard.md)

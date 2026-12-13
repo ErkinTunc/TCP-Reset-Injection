@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="340" viewBox="0 0 880 340" role="img" aria-labelledby="title desc">
+  <title id="title">FIN vs. RST</title>
+  <desc id="desc">Conceptual comparison of graceful TCP termination and abrupt reset. FIN closes each direction independently; an accepted RST aborts the connection.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#52677b"/></marker>
+  </defs>
+  <rect x="1" y="1" width="878" height="338" rx="12" fill="#fff" stroke="#d5dce3"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#23364a" text-anchor="middle">
+    <text x="440" y="35" font-size="23" font-weight="bold">TCP Connection Termination</text>
+    <rect x="20" y="54" width="410" height="266" rx="9" fill="#f5f8fb" stroke="#d5dce3"/>
+    <rect x="450" y="54" width="410" height="266" rx="9" fill="#fcf7f6" stroke="#e8d6d3"/>
+    <text x="225" y="80" font-size="17" font-weight="bold">FIN - Graceful termination</text>
+    <text x="655" y="80" font-size="17" font-weight="bold">RST - Abrupt termination</text>
+    <g font-size="14" font-weight="bold">
+      <text x="91" y="109">Client</text><text x="359" y="109">Server</text>
+      <text x="521" y="109">Client</text><text x="789" y="109">Server</text>
+    </g>
+    <g stroke="#a9b5c1" stroke-dasharray="4 5"><path d="M91 119V250M359 119V250M521 119V250M789 119V250"/></g>
+    <g stroke="#52677b" stroke-width="1.7" marker-end="url(#arrow)" fill="none">
+      <path d="M91 143H355"/><path d="M359 171H95"/><path d="M359 199H95"/><path d="M91 227H355"/>
+    </g>
+    <g font-size="12" font-weight="bold" fill="#405d75">
+      <text x="225" y="137">FIN</text><text x="225" y="165">ACK</text><text x="225" y="193">FIN</text><text x="225" y="221">ACK</text>
+    </g>
+    <path d="M521 171H785" stroke="#52677b" stroke-width="1.8" marker-end="url(#arrow)"/>
+    <text x="655" y="162" font-size="13" font-weight="bold" fill="#a33e36">RST</text>
+    <path d="M512 195l18 18m0-18l-18 18M780 195l18 18m0-18l-18 18" stroke="#a33e36" stroke-width="2.5"/>
+    <rect x="67" y="258" width="316" height="45" rx="6" fill="#e6f1ec"/>
+    <rect x="497" y="258" width="316" height="45" rx="6" fill="#f6e5e2"/>
+    <g font-size="13"><text x="225" y="276" fill="#245e49" font-weight="bold">Orderly closure</text><text x="225" y="291" fill="#245e49">Each direction closes independently.</text><text x="655" y="276" fill="#8d3932" font-weight="bold">Connection aborted if RST is accepted</text><text x="655" y="291" fill="#8d3932">Pending data may be lost.</text></g>
+  </g>
+</svg>
