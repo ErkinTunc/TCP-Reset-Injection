@@ -1,129 +1,362 @@
-"""TCP client/server regression tests.
 
-Run from the repository root:
-    python3 -m unittest discover -s tests -v
-"""
+"""TCP client/server regression and integration tests."""
 
 import socket
+import sys
 import threading
 import unittest
+
 from unittest.mock import patch
 
 from src import tcp_client, tcp_server
 
-TIMEOUT_SECONDS = 2
+
+# ============================================================
+# Constants
+# ============================================================
+
+# Network configuration
 HOST = "127.0.0.1"
+TIMEOUT_SECONDS = 2
+EPHEMERAL_PORT = 0
+LISTEN_BACKLOG = 1
+CLIENT_INTERVAL_SECONDS = 0.01
+LOCAL_PEER_ADDRESS = ("local", EPHEMERAL_PORT)
+
+# Protocol configuration
+ENCODING = "utf-8"
+LINE_TERMINATOR = b"\n"
+ACK_PREFIX = b"ACK "
+END_OF_STREAM = b""
+MESSAGE_FILLER = b"x"
+
+# Test messages
+FIRST_MESSAGE = b"PING 1\n"
+SECOND_MESSAGE = b"PING 2\n"
+
+FIRST_ACK = b"ACK PING 1\n"
+SECOND_ACK = b"ACK PING 2\n"
+
+UTF8_MESSAGE = "bonjour réseau\n".encode(ENCODING)
+INVALID_UTF8_MESSAGE = b"\xff\n"
+INCOMPLETE_MESSAGE = b"unterminated"
+
+# Logging configuration
+INFO_LEVEL = "INFO"
+WARNING_LEVEL = "WARNING"
+
+# Expected log messages
+INVALID_UTF8_LOG = "invalid UTF-8"
+INVALID_FRAME_LOG = "Invalid message frame"
+NORMAL_DISCONNECT_LOG = "disconnected normally"
+ACK_RECEIVED_LOG = "Received: ACK PING 1"
+
+# Assertion messages
+SERVER_THREAD_ERROR = "Server thread did not stop"
+
+# Test report configuration
+GROUP_SEPARATOR = "--------------------"
+TEST_VERBOSITY = 2
 
 
-class ServerProtocolTests(unittest.TestCase):
-    """Test TCP message handling without opening a network port."""
+# ============================================================
+# Shared Test Configuration
+# ============================================================
+
+class GroupedTestCase(unittest.TestCase):
+    """Provide formatted group headers for test execution."""
+
+    GROUP_TITLE: str
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        super().setUpClass()
+
+        print(
+            f"\n{GROUP_SEPARATOR} "
+            f"{cls.GROUP_TITLE} "
+            f"{GROUP_SEPARATOR}",
+            file=sys.stderr,
+            flush=True,
+        )
+
+
+# ============================================================
+# Shared Server Test Configuration
+# ============================================================
+
+class ServerTestCase(GroupedTestCase):
+    """Provide an isolated socket pair for server tests."""
 
     def setUp(self) -> None:
         self.client_socket, server_socket = socket.socketpair()
+
         self.client_socket.settimeout(TIMEOUT_SECONDS)
         self.reader = self.client_socket.makefile("rb")
+
         self.server_thread = threading.Thread(
             target=tcp_server.handle_client,
-            args=(server_socket, ("local", 0)),
+            args=(server_socket, LOCAL_PEER_ADDRESS),
             daemon=True,
         )
+
         self.server_thread.start()
 
     def tearDown(self) -> None:
-        # Unblock the server if it is still waiting for a message.
+        self.close_client_connection()
+
+        self.server_thread.join(
+            timeout=TIMEOUT_SECONDS,
+        )
+
+        self.assertFalse(
+            self.server_thread.is_alive(),
+            SERVER_THREAD_ERROR,
+        )
+
+    def close_client_connection(self) -> None:
+        """Release client resources and unblock the server."""
         try:
             self.client_socket.shutdown(socket.SHUT_RDWR)
         except OSError:
-            pass  # The socket may already be disconnected.
+            pass
+        finally:
+            self.reader.close()
+            self.client_socket.close()
 
-        self.reader.close()
-        self.client_socket.close()
-        self.server_thread.join(timeout=TIMEOUT_SECONDS)
-        self.assertFalse(self.server_thread.is_alive(), "Server thread did not stop")
+
+# ============================================================
+# Server Protocol Tests
+# ============================================================
+
+class ServerProtocolTests(ServerTestCase):
+    """Test normal TCP application protocol behavior."""
+
+    GROUP_TITLE = "SERVER PROTOCOL TESTS"
 
     def test_acknowledges_message(self) -> None:
-        self.client_socket.sendall(b"PING 1\n")
-        self.assertEqual(self.reader.readline(), b"ACK PING 1\n")
+        """Should acknowledge a valid client message."""
+
+        self.client_socket.sendall(FIRST_MESSAGE)
+
+        self.assertEqual(
+            self.reader.readline(),
+            FIRST_ACK,
+        )
 
     def test_handles_multiple_messages_on_one_connection(self) -> None:
-        self.client_socket.sendall(b"PING 1\nPING 2\n")
-        self.assertEqual(self.reader.readline(), b"ACK PING 1\n")
-        self.assertEqual(self.reader.readline(), b"ACK PING 2\n")
+        """Should acknowledge multiple messages on one connection."""
+        messages = FIRST_MESSAGE + SECOND_MESSAGE
+
+        self.client_socket.sendall(messages)
+
+        self.assertEqual(
+            self.reader.readline(),
+            FIRST_ACK,
+        )
+        self.assertEqual(
+            self.reader.readline(),
+            SECOND_ACK,
+        )
 
     def test_accepts_utf8(self) -> None:
-        message = "bonjour réseau\n".encode("utf-8")
-        self.client_socket.sendall(message)
-        self.assertEqual(self.reader.readline(), b"ACK " + message)
+        """Should accept valid UTF-8 encoded messages."""
 
-    def test_accepts_maximum_message_size(self) -> None:
-        message = b"x" * (tcp_server.MAX_MESSAGE_SIZE - 1) + b"\n"
-        self.client_socket.sendall(message)
-        self.assertEqual(self.reader.readline(), b"ACK " + message)
+        self.client_socket.sendall(UTF8_MESSAGE)
 
-    def test_rejects_invalid_utf8(self) -> None:
-        with self.assertLogs(tcp_server.LOGGER, level="WARNING") as logs:
-            self.client_socket.sendall(b"\xff\n")
-            self.assertEqual(self.reader.readline(), b"")
-        self.assertIn("invalid UTF-8", logs.output[0])
-
-    def test_rejects_oversized_message(self) -> None:
-        message = b"x" * tcp_server.MAX_MESSAGE_SIZE + b"\n"
-        with self.assertLogs(tcp_server.LOGGER, level="WARNING") as logs:
-            self.client_socket.sendall(message)
-            self.assertEqual(self.reader.readline(), b"")
-        self.assertIn("Invalid message frame", logs.output[0])
-
-    def test_rejects_incomplete_message(self) -> None:
-        with self.assertLogs(tcp_server.LOGGER, level="WARNING") as logs:
-            self.client_socket.sendall(b"unterminated")
-            self.client_socket.shutdown(socket.SHUT_WR)
-            self.assertEqual(self.reader.readline(), b"")
-        self.assertIn("Invalid message frame", logs.output[0])
+        self.assertEqual(
+            self.reader.readline(),
+            ACK_PREFIX + UTF8_MESSAGE,
+        )
 
     def test_handles_normal_disconnect(self) -> None:
-        with self.assertLogs(tcp_server.LOGGER, level="INFO") as logs:
+        """Should handle a normal client disconnection."""
+
+        with self.assertLogs(
+            tcp_server.LOGGER,
+            level=INFO_LEVEL,
+        ) as logs:
             self.client_socket.shutdown(socket.SHUT_WR)
-            self.assertEqual(self.reader.readline(), b"")
+
+            self.assertEqual(
+                self.reader.readline(),
+                END_OF_STREAM,
+            )
+
         self.assertTrue(
-            any("disconnected normally" in entry for entry in logs.output)
+            any(
+                NORMAL_DISCONNECT_LOG in entry
+                for entry in logs.output
+            )
         )
 
 
-class ClientServerIntegrationTests(unittest.TestCase):
-    """Test the real client and server over localhost TCP."""
+# ============================================================
+# Server Validation Tests
+# ============================================================
+
+class ServerValidationTests(ServerTestCase):
+    """Test message validation and boundary conditions."""
+
+    GROUP_TITLE = "SERVER VALIDATION TESTS"
+
+    def test_accepts_maximum_message_size(self) -> None:
+        """Should accept messages at the maximum allowed size."""
+        payload_size = (
+            tcp_server.MAX_MESSAGE_SIZE
+            - len(LINE_TERMINATOR)
+        )
+
+        message = (
+            MESSAGE_FILLER * payload_size
+            + LINE_TERMINATOR
+        )
+
+        self.client_socket.sendall(message)
+
+        self.assertEqual(
+            self.reader.readline(),
+            ACK_PREFIX + message,
+        )
+
+    def test_rejects_invalid_utf8(self) -> None:
+        """Should reject invalid UTF-8 encoded messages."""
+
+        with self.assertLogs(
+            tcp_server.LOGGER,
+            level=WARNING_LEVEL,
+        ) as logs:
+            self.client_socket.sendall(INVALID_UTF8_MESSAGE)
+
+            self.assertEqual(
+                self.reader.readline(),
+                END_OF_STREAM,
+            )
+
+        self.assertIn(
+            INVALID_UTF8_LOG,
+            "\n".join(logs.output),
+        )
+
+    def test_rejects_oversized_message(self) -> None:
+        """Should reject messages exceeding the maximum size."""
+        message = (
+            MESSAGE_FILLER * tcp_server.MAX_MESSAGE_SIZE
+            + LINE_TERMINATOR
+        )
+
+        with self.assertLogs(
+            tcp_server.LOGGER,
+            level=WARNING_LEVEL,
+        ) as logs:
+            self.client_socket.sendall(message)
+
+            self.assertEqual(
+                self.reader.readline(),
+                END_OF_STREAM,
+            )
+
+        self.assertIn(
+            INVALID_FRAME_LOG,
+            "\n".join(logs.output),
+        )
+
+    def test_rejects_incomplete_message(self) -> None:
+        """Should reject messages without a line terminator."""
+
+        with self.assertLogs(
+            tcp_server.LOGGER,
+            level=WARNING_LEVEL,
+        ) as logs:
+            self.client_socket.sendall(INCOMPLETE_MESSAGE)
+            self.client_socket.shutdown(socket.SHUT_WR)
+
+            self.assertEqual(
+                self.reader.readline(),
+                END_OF_STREAM,
+            )
+
+        self.assertIn(
+            INVALID_FRAME_LOG,
+            "\n".join(logs.output),
+        )
+
+
+# ============================================================
+# Client/Server Integration Tests
+# ============================================================
+
+class ClientServerIntegrationTests(GroupedTestCase):
+    """Test real TCP communication over localhost."""
+
+    GROUP_TITLE = "CLIENT SERVER INTEGRATION TESTS"
 
     def test_client_receives_server_ack(self) -> None:
-        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as listener:
-            listener.bind((HOST, 0))  # Let the OS select an available port.
-            listener.listen(1)
+        """Should receive an acknowledgement from a real TCP server."""
+        server_errors: list[Exception] = []
+
+        with socket.socket(
+            socket.AF_INET,
+            socket.SOCK_STREAM,
+        ) as listener:
+            listener.bind((HOST, EPHEMERAL_PORT))
+            listener.listen(LISTEN_BACKLOG)
             listener.settimeout(TIMEOUT_SECONDS)
-            port = listener.getsockname()[1]
-            server_errors = []
+
+            _, port = listener.getsockname()
 
             def serve_once() -> None:
                 try:
                     connection, address = listener.accept()
                     tcp_server.handle_client(connection, address)
-                except Exception as exc:
-                    server_errors.append(exc)
+                except Exception as error:
+                    server_errors.append(error)
 
-            server_thread = threading.Thread(target=serve_once, daemon=True)
+            server_thread = threading.Thread(
+                target=serve_once,
+                daemon=True,
+            )
+
             server_thread.start()
 
-            # The client normally runs forever. Stop at its first sleep,
-            # after receiving the first reply, just like pressing Ctrl+C.
-            with patch.object(tcp_client.time, "sleep", side_effect=KeyboardInterrupt):
-                with self.assertLogs(tcp_client.LOGGER, level="INFO") as logs:
-                    with self.assertRaises(KeyboardInterrupt):
-                        tcp_client.run_client(HOST, port, interval=0.01)
+            try:
+                # Stop the continuous client after its first reply.
+                with (
+                    patch.object(
+                        tcp_client.time,
+                        "sleep",
+                        side_effect=KeyboardInterrupt,
+                    ),
+                    self.assertLogs(
+                        tcp_client.LOGGER,
+                        level=INFO_LEVEL,
+                    ) as logs,
+                    self.assertRaises(KeyboardInterrupt),
+                ):
+                    tcp_client.run_client(
+                        HOST,
+                        port,
+                        interval=CLIENT_INTERVAL_SECONDS,
+                    )
+            finally:
+                server_thread.join(
+                    timeout=TIMEOUT_SECONDS,
+                )
 
-            server_thread.join(timeout=TIMEOUT_SECONDS)
-            self.assertFalse(server_thread.is_alive(), "TCP server thread did not stop")
+            self.assertFalse(
+                server_thread.is_alive(),
+                SERVER_THREAD_ERROR,
+            )
+
             self.assertEqual(server_errors, [])
+
             self.assertTrue(
-                any("Received: ACK PING 1" in entry for entry in logs.output)
+                any(
+                    ACK_RECEIVED_LOG in entry
+                    for entry in logs.output
+                )
             )
 
 
 if __name__ == "__main__":
-    unittest.main()
+    unittest.main(verbosity=TEST_VERBOSITY)
