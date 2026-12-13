@@ -19,7 +19,8 @@ services:
       timeout: 3s
       retries: 5
     networks:
-      - lab
+      lab:
+        ipv4_address: 10.10.0.20
 
   client:
     image: python:3.12-slim
@@ -40,8 +41,24 @@ services:
       server:
         condition: service_healthy
     networks:
-      - lab
+      lab:
+        ipv4_address: 10.10.0.10
+
+  observer:
+    build: .
+    working_dir: /app
+    volumes:
+      - ./src:/app/src:ro
+    command: ["sleep", "infinity"]
+    cap_drop:
+      - ALL
+    networks:
+      lab:
+        ipv4_address: 10.10.0.30
 
 networks:
   lab:
     internal: true
+    ipam:
+      config:
+        - subnet: 10.10.0.0/24
