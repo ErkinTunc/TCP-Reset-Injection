@@ -60,8 +60,7 @@ def prepare_close(
         server.shutdown(socket.SHUT_WR)
 
     elif mode is CloseMode.RST:
-        # Linux SO_LINGER: enabled with zero timeout.
-        # Forces an abortive close (RST) instead of a graceful close.
+        # Abortive close (RST) via SO_LINGER with zero timeout.
         server.setsockopt(
             socket.SOL_SOCKET,
             socket.SO_LINGER,
@@ -121,8 +120,9 @@ def run_local_experiments(mode: str) -> None:
     )
 
     if CloseMode.RST in modes and not sys.platform.startswith("linux"):
-        raise RuntimeError(
-            "The local RST demonstration is designed for Linux."
+        print(
+            "Note: RST-close behaviour via SO_LINGER may differ on "
+            f"{sys.platform}; observing results anyway."
         )
 
     for expected in modes:
@@ -189,6 +189,17 @@ def build_rst_packet(
     )
 
 
+def _interface_ip(interface: str) -> str:
+    """Resolve an interface name to its IPv4 address on any platform."""
+
+    from scapy.all import conf
+
+    iface = conf.ifaces.dev_from_name(interface)
+    if iface is None:
+        raise RuntimeError(f"Unknown interface: {interface!r}")
+    return iface.ip or ""
+
+
 def run_injection(
     client_port: int,
     sequence: int,
@@ -197,10 +208,10 @@ def run_injection(
     send_packet: bool,
     confirm_isolated_lab: bool,
 ) -> None:
-    if not sys.platform.startswith("linux"):
-        raise RuntimeError(
-            "The Scapy injection mode must be run from Linux "
-            "on machine M (10.10.0.30)."
+    if sys.platform.startswith("win"):
+        print(
+            "Windows detected: Scapy requires Npcap (https://npcap.com) "
+            "and an elevated shell for raw-socket sends."
         )
 
     if send_packet and not confirm_isolated_lab:
@@ -209,14 +220,14 @@ def run_injection(
         )
 
     try:
-        from scapy.all import TCP, get_if_addr, send
+        from scapy.all import TCP, send
     except ImportError as exc:
         raise RuntimeError(
             "Scapy is required. Install it with: "
             "python3 -m pip install scapy"
         ) from exc
 
-    interface_ip = get_if_addr(interface)
+    interface_ip = _interface_ip(interface)
 
     if interface_ip != ATTACKER_IP:
         raise RuntimeError(
