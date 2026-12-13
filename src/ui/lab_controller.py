@@ -32,7 +32,7 @@ class LabController:
         },
     }
 
-    LOCAL_PROCESSES = ("client", "serveur", "fin-rst")
+    LOCAL_PROCESSES = ("client", "server", "fin-rst")
 
     def __init__(
         self,
@@ -183,7 +183,7 @@ class LabController:
     ) -> None:
         """Start the existing TCP server."""
         self.start_local(
-            "serveur",
+            "server",
             "tcp_server.py",
             [
                 "--host",
@@ -223,7 +223,7 @@ class LabController:
 
         self.start_local(
             "fin-rst",
-            "fin_rst_simulator.py",
+            "rst_simulation.py",
             ["--mode", mode],
         )
 
