@@ -1,127 +1,112 @@
 # TCP Reset Injection Lab
 
-M1 Computer Science - Network Security  
-**Estimated duration:** 25-30 minutes
+M1 Computer Science - Network Security | ISIMA / Université Clermont Auvergne
 
-## Objective
+**Duration: 10 minutes.** Answer Q1-Q5 briefly; use the table where provided. The bonus questions are optional.
 
-Observe how a TCP connection works, compare normal and abrupt termination, and study how forged resets can affect network availability.
+## Before the session
 
-You will use Docker to run the client and server, then Wireshark to examine packet captures from the lab. No previous experience with Wireshark is required.
+Install [Wireshark](https://www.wireshark.org/download.html) and have the [project](https://github.com/ErkinTunc/TCP-Reset-Injection) available locally. The required files are in `docs/captures/`. You will analyze recorded experiments, so Docker is not required for these 10 minutes. A live demonstration can be prepared separately in the isolated lab.
 
-## 1. Environment setup (5 min)
-
-You need Docker with Compose and [Wireshark](https://www.wireshark.org/download.html). Follow the [README](../README.md) to obtain the project and build its images.
-
-The isolated Docker network contains three services: a client, a server and an observer. The client sends periodic messages; the server replies. The observer is separate from both endpoints and is used in the recorded experiments.
 
 <div align="center">
   <img src="imgs/docker-architecture.svg" alt="Docker lab architecture" width="650">
+  <p><i>The client, server and observer used in the recorded experiments.</i></p>
 </div>
 
-From the project root, start the client and server:
+## 1. Get familiar with Wireshark (1 min)
 
-```bash
-docker compose up -d server client
-docker compose ps
-```
+Open [01 - Normal TCP communication](captures/01-normal-tcp-communication.pcapng) with **File > Open**. Type `tcp` into the display filter bar at the top and press Enter.
 
-The server should be healthy and the client should be running. If a service has stopped, inspect its logs before continuing.
+**Tip:** The upper pane lists packets in time order. Select one to see its details in the middle pane. Expand **Transmission Control Protocol** to find flags, ports and payload length. The filter only changes what is displayed, not the capture itself.
 
-<div align="center">
-  <img src="imgs/docker-services.png" alt="Docker service status" width="750">
-</div>
+## 2. Establishing a connection (2 min)
 
-## 2. Normal TCP communication (5 min)
+Look for the beginning of a TCP connection. The Info column shows flag names in brackets, such as `[SYN]`. If needed, use `tcp.flags.syn == 1` to find the start, then clear the filter to see the next packets. Follow the same connection in both directions.
 
-Display the application logs:
-
-```bash
-docker compose logs --tail=20 client server
-```
-
-You should see messages similar to these:
-
-```text
-client | Sent: PING 1
-server | Received: PING 1
-client | Received: ACK PING 1
-```
-
-Here, `ACK PING 1` is an application message. It is not the same as the TCP ACK flag.
-
-Open [01 - Normal TCP communication](captures/01-normal-tcp-communication.pcapng) in Wireshark using **File > Open**. Enter `tcp` in the display filter bar to show only TCP traffic. Select a packet and expand **Transmission Control Protocol** in the middle pane to inspect its flags and payload length.
 
 <div align="center">
   <img src="imgs/tcp-handshake.png" alt="TCP handshake in Wireshark" width="850">
-  <p><i>Example TCP handshake captured during a local test.</i></p>
+  <p><i>Example capture: locate the Info column and the TCP flags.</i></p>
 </div>
 
-**Q1.** Which TCP flags are used to establish a connection? Identify the corresponding packets in the capture.
+**Q1.** Which three flag combinations establish the connection? Write them in order.
 
-**Q2.** How can you distinguish TCP segments carrying application data from acknowledgments without data?
+`__________` -> `__________` -> `__________`
 
-## 3. Connection termination (5 min)
+**Tip:** The first packet requests a connection, the second replies and the third confirms it.
 
-Open the following two captures in Wireshark:
+## 3. Closing a connection (2 min)
 
-- [02 - Graceful termination](captures/02-graceful-tcp-termination.pcapng)
-- [03 - Abortive termination](captures/03-abortive-tcp-termination.pcap)
+Open [02 - Graceful termination](captures/02-graceful-tcp-termination.pcapng) and [03 - Abortive termination](captures/03-abortive-tcp-termination.pcap), one at a time. Look near the end of each capture. You can use these display filters:
 
-Compare the last packets in each connection. In the TCP details, pay attention to the FIN and RST flags. FIN and RST are both related to connection termination, but they have different effects.
+- `tcp.flags.fin == 1` to find FIN segments.
+- `tcp.flags.reset == 1` to find RST segments.
+
 
 <div align="center">
   <img src="imgs/graceful-termination.png" alt="Graceful TCP termination in Wireshark" width="850">
+  <p><i>Example of a normal connection closure in Wireshark.</i></p>
 </div>
 
-**Q3.** What is the difference between FIN and RST? What happens to the connection in each capture?
+**Q2.** Which TCP flag do you observe in each capture? How does the termination differ?
 
-**Q4.** What might an application experience when its TCP connection is reset?
+**Tip:** FIN allows a sender to finish its part of the communication. Think about what an application might experience if its connection ends suddenly instead.
 
-## 4. TCP reset injection (8-10 min)
+## 4. Comparing two reset experiments (4 min)
 
-A forged reset is a TCP segment that appears to come from one of the endpoints, although it was generated by another system. If the receiver accepts the reset, the connection can be interrupted.
+A forged reset is a TCP segment that appears to come from an endpoint but was generated by another system. In the recorded experiments, the client sends `PING` messages and the server replies with `ACK PING`. This is an application response, not the TCP ACK flag.
 
-In the isolated lab, two reset experiments were recorded. Compare their packet captures with the corresponding application logs:
 
-| Scenario | Packet capture | Application logs |
+<div align="center">
+  <img src="imgs/docker-logs.png" alt="Client and server application logs" width="650">
+  <p><i>Example of normal PING / ACK PING messages before a reset.</i></p>
+</div>
+
+| Scenario | Open in Wireshark | Open as text |
 |---|---|---|
-| A - First reset experiment | [Capture A](captures/05-forged-reset-expected.pcapng) | [Client](captures/05-forged-reset-expected.client.log) · [Server](captures/05-forged-reset-expected.server.log) |
-| B - Second reset experiment | [Capture B](captures/05-forged-reset-wrong.pcapng) | [Client](captures/05-forged-reset-wrong.client.log) · [Server](captures/05-forged-reset-wrong.server.log) |
+| A | [Capture A](captures/05-forged-reset-expected.pcapng) | [Client log A](captures/05-forged-reset-expected.client.log) |
+| B | [Capture B](captures/05-forged-reset-wrong.pcapng) | [Client log B](captures/05-forged-reset-wrong.client.log) |
 
-Use the display filter `tcp.flags.reset == 1` to locate reset segments. Clear the filter afterwards to inspect the rest of the TCP traffic. Compare the connection behavior with the application logs in both cases.
+For local files, scenario A uses `05-forged-reset-expected.*` and scenario B uses `05-forged-reset-wrong.*`.
 
-Record your observations before reading the correction:
+For each capture, apply `tcp.flags.reset == 1` and check whether an RST is visible. Then open the corresponding client log in a text editor. Look for an error or further PING / ACK PING messages.
 
-| Observation | Scenario A | Scenario B |
+**Q3.** Complete this table with Yes or No.
+
+| Observation | A | B |
 |---|---|---|
 | RST visible in Wireshark? | | |
-| Client reports a connection error? | | |
-| PING / ACK exchange continues? | | |
+| Client reports a connection reset error? | | |
+| PING / ACK PING exchange continues? | | |
 
-**Q5.** What distinguishes a legitimate reset from a forged reset? Can the RST flag alone tell you which one occurred?
+**Q4.** Does every received RST terminate a TCP connection? Explain using your observations.
 
-**Q6.** What evidence shows that a connection was interrupted? Use both the capture and the application logs.
+**Tip:** TCP maintains the state of each connection and checks incoming segments. Seeing a packet in Wireshark does not prove that TCP accepted it. Compare the logs before drawing a conclusion.
 
-**Q7.** Does every received RST terminate a TCP connection? Compare the two experiments and explain why TCP validates incoming segments.
+## 5. Security conclusion (1 min)
 
-## 5. Security analysis (4 min)
+**Q5.** Which security property is primarily affected by an accepted forged reset: confidentiality, integrity or availability? Explain in one sentence.
 
-**Q8.** Which security property is primarily affected by TCP reset injection: confidentiality, integrity or availability? Justify your answer.
+**Tip:** Confidentiality concerns who can read data; integrity concerns unauthorized changes; availability concerns whether a service remains usable.
 
-**Q9.** Does TLS prevent a TCP connection from being reset? Consider the roles of the application and transport layers.
+## Bonus - If you finish early
 
-**Q10.** How can the risk of forged TCP resets be reduced? Give at least two measures and explain what they protect.
+- **B1.** How can you distinguish TCP data segments from pure acknowledgments? Tip: inspect the TCP payload length, not only the ACK flag.
+- **B2.** What might an application experience when its connection is reset? Tip: look at the client log from section 4.
+- **B3.** Can the RST flag alone prove that a reset was forged? Tip: legitimate TCP endpoints can also send resets.
+- **B4.** Does TLS prevent a TCP reset? Tip: distinguish protection of application data from maintenance of the transport connection.
+- **B5.** Name two protections against forged resets and explain their purpose. See [Security Analysis](security_analysis.md).
 
-## 6. Cleanup
+After answering, compare your observations with the [Lab Correction](CORRECTION.md).
 
-```bash
-docker compose down
-```
+## Optional - Live Docker demonstration
 
-Before finishing, make sure your answers distinguish a reset seen in a capture from a reset actually accepted by an endpoint. This distinction is the main point of the exercise.
+The screenshot below shows the service status during a previous Docker run. This demonstration is separate from the 10-minute capture analysis.
 
-## References
+<div align="center">
+  <img src="imgs/docker-services.png" alt="Docker service status" width="750">
+  <p><i>Example of the running laboratory services.</i></p>
+</div>
 
-- [RFC 9293 - TCP](https://www.rfc-editor.org/rfc/rfc9293.html)
-- [RFC 5961 - TCP robustness](https://www.rfc-editor.org/rfc/rfc5961.html)
+References: [RFC 9293 - TCP](https://www.rfc-editor.org/rfc/rfc9293.html) and [RFC 5961 - TCP robustness](https://www.rfc-editor.org/rfc/rfc5961.html).

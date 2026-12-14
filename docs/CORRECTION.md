@@ -1,83 +1,54 @@
 # Lab Correction - TCP Reset Injection
 
-## 1. Environment setup
+M1 Computer Science - Network Security
 
-The server should be healthy and the client should exchange PING messages and application-level ACK PING responses with the server. A healthy listening socket alone does not prove that the application is communicating correctly.
+The five required questions assess observation and understanding, not memorization. Short answers in the student's own words are sufficient.
 
-## 2. Normal TCP communication
+## Required questions
 
-**Q1. Which TCP flags are used to establish a connection?**
+**Q1. Which three flag combinations establish the connection?**
 
-The three-way handshake consists of SYN (client to server), SYN-ACK (server to client) and ACK (client to server). Students should identify these three segments in the capture.
+SYN -> SYN-ACK -> ACK. The client requests a connection, the server acknowledges and responds with its own SYN, and the client acknowledges the server's SYN.
 
-**Q2. How can you distinguish data segments from acknowledgments without data?**
+**Q2. What is the difference between the two termination captures?**
 
-Inspect the TCP payload length. A segment with a non-zero payload carries data; a pure TCP acknowledgment carries no payload. The ACK flag can also appear on segments carrying data, so it is not sufficient on its own. The PING and ACK PING strings belong to the application protocol.
+Capture 02 shows graceful termination with FIN; capture 03 shows abrupt termination with RST. FIN closes one direction of communication, allowing the other endpoint to finish sending data. An accepted RST aborts the connection.
 
-## 3. Connection termination
+**Q3. Recorded observations**
 
-**Q3. What is the difference between FIN and RST?**
-
-<div align="center">
-  <img src="imgs/fin-vs-rst.svg" alt="FIN and RST comparison" width="750">
-</div>
-
-| FIN | RST |
-|---|---|
-| Orderly shutdown | Abrupt termination if accepted |
-| Closes one direction of communication | Aborts the connection |
-| Allows the peer to finish sending data | May interrupt pending data transfers |
-
-A normal connection can remain half-closed after the first FIN. In the abortive termination capture, the reset ends the connection abruptly.
-
-**Q4. What might an application experience when its connection is reset?**
-
-A read or write operation may fail with a connection reset error. Data that has not yet been delivered may be lost, and the application may need to establish a new connection.
-
-## 4. TCP reset injection
-
-**Q5. What distinguishes a legitimate reset from a forged reset?**
-
-A legitimate reset originates from a genuine TCP endpoint. A forged reset is made to appear as though it originates from an endpoint. The RST flag alone cannot distinguish the two. The known experimental setup establishes the origin of the reset in this lab.
-
-**Q6. What evidence shows that a connection was interrupted?**
-
-The application reports a connection error and the regular PING / ACK PING exchange stops. A capture showing a reset is useful supporting evidence, but it is not sufficient to establish that the receiver accepted it.
-
-**Q7. Does every received RST terminate a TCP connection?**
-
-No. TCP checks incoming segments against the connection's state. RFC 5961 strengthens reset validation. In the second experiment, the reset is visible but the client continues exchanging messages, showing that the connection was not terminated.
-
-### Recorded observations
-
-| Observation | Scenario A | Scenario B |
+| Observation | A | B |
 |---|---|---|
-| RST visible | Yes | Yes |
-| Client reports a reset error | Yes | No |
-| PING / ACK exchange continues | No | Yes |
+| RST visible in Wireshark? | Yes | Yes |
+| Client reports a connection reset error? | Yes | No |
+| PING / ACK PING exchange continues? | No | Yes |
 
-These are the observations documented in [Experimental Validation](validation.md), not a guarantee of identical behavior on every TCP implementation.
+The client logs and captures are linked in the [Lab Guide](LAB.md). These are the recorded results, not a guarantee of identical behavior on every system.
 
-## 5. Security analysis
+**Q4. Does every received RST terminate a TCP connection?**
 
-**Q8. Which security property is primarily affected?**
+No. Both captures contain an RST, but only scenario A shows an interrupted connection. TCP validates incoming segments against connection state. RFC 5961 strengthens reset validation. A visible RST is evidence of reception at the capture point, not necessarily acceptance by TCP.
 
-Availability: communication is interrupted. A reset does not, by itself, reveal the application data or modify its content.
+**Q5. Which security property is primarily affected?**
 
-**Q9. Does TLS prevent a TCP connection from being reset?**
+Availability: an accepted forged reset interrupts communication. It does not by itself disclose application data or modify its content.
 
-No. TLS protects application data but relies on the transport connection. A reset accepted by TCP can still interrupt a TLS session.
+## Bonus answers
 
-**Q10. How can the risk be reduced?**
+**B1. Data or acknowledgment?** A TCP segment with a non-zero payload length carries data. A pure ACK has no payload. The ACK flag can also appear on data segments. `ACK PING` is a message defined by the application.
 
-- RFC 5961 reset validation: makes TCP more selective about accepting resets.
+**B2. Application behavior?** A read or write may fail with a connection reset error. Pending communication can be interrupted and the application may need to reconnect.
+
+**B3. Is the RST flag enough to prove forgery?** No. A genuine endpoint can send a reset too. The known experimental setup establishes the origin in this lab; the flag alone does not.
+
+**B4. Does TLS prevent resets?** No. TLS protects application data but relies on the underlying TCP connection. An accepted TCP reset can interrupt a TLS session.
+
+**B5. Possible protections?** Any two of the following with a correct explanation are sufficient:
+
+- RFC 5961: stricter validation of reset segments.
 - Anti-spoofing filters: reduce traffic with forged source addresses.
-- TCP Authentication Option (TCP-AO): authenticates TCP segments when supported and configured at both endpoints.
-- Authenticated IPsec: can protect IP traffic from unauthenticated modification and injection when properly configured.
+- TCP-AO: authenticates TCP segments when supported and configured at both endpoints.
+- Authenticated IPsec: protects IP traffic against unauthorized modification or injection when properly configured.
 
-## References
+## Further reading
 
-- [RFC 9293 - TCP](https://www.rfc-editor.org/rfc/rfc9293.html)
-- [RFC 5961 - TCP robustness](https://www.rfc-editor.org/rfc/rfc5961.html)
-- [Security Analysis](security_analysis.md)
-- [Lab Guide](LAB.md)
+[Experimental Validation](validation.md) | [Security Analysis](security_analysis.md) | [RFC 9293](https://www.rfc-editor.org/rfc/rfc9293.html) | [RFC 5961](https://www.rfc-editor.org/rfc/rfc5961.html)

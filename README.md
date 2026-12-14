@@ -13,25 +13,29 @@ The project includes a TCP client and server, an isolated Docker environment, a 
   <img src="docs/imgs/docker-architecture.svg" alt="Docker lab architecture" width="700">
 </div>
 
-## Requirements
+## Student lab (10 minutes)
 
-- Docker with Docker Compose ([installation](https://docs.docker.com/get-docker/))
 - [Wireshark](https://www.wireshark.org/download.html)
 - Basic knowledge of TCP/IP
-
-Python is only needed on the host if you want to run the application or its tests outside Docker.
-
-## Getting started
+- A local copy of the project, including `docs/captures/`
 
 ```bash
 git clone https://github.com/ErkinTunc/TCP-Reset-Injection.git
-cd TCP-Reset-Injection
-docker compose build
 ```
 
-Build the images while you have internet access. The running containers use an internal Docker network, so the lab can then be used offline.
+Install Wireshark and obtain the project before the session. Start with the [Lab Guide](docs/LAB.md): five guided questions, followed by optional bonus questions. The recorded captures and logs are sufficient to complete the exercise; Docker and Python are not required for the 10-minute student session.
 
-Start with the [Lab Guide](docs/LAB.md). It covers normal TCP communication, connection termination and the analysis of two recorded reset experiments. Keep all experiments within the isolated laboratory environment.
+## Optional live lab
+
+For the isolated Docker environment, install [Docker with Compose](https://docs.docker.com/get-docker/) and build the images from the project root while you have internet access:
+
+```bash
+docker compose build
+docker compose up -d server client
+docker compose logs --tail=20 client server
+```
+
+The running containers use an internal Docker network. Stop the lab with `docker compose down` when finished. Python is only needed on the host for local development or the optional dashboard. Keep experiments within the isolated environment.
 
 ## Documentation
 
