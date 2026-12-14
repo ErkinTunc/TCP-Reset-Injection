@@ -1,0 +1,4 @@
+server-1  | 16:24:10 INFO Listening on 0.0.0.0:9000
+server-1  | 16:24:16 INFO Client connected: 10.10.0.10:47896
+server-1  | 16:24:16 INFO Received: PING 1
+server-1  | 16:24:17 INFO Received: PING 2

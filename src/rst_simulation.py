@@ -165,7 +165,7 @@ def build_rst_packet(
     """Build one RST packet imitating the server defined by the TP."""
 
     try:
-        from scapy.all import IP, TCP
+        from scapy.layers.inet import IP, TCP
     except ImportError as exc:
         raise RuntimeError(
             "Scapy is required for injection. Install it with: "
@@ -220,7 +220,8 @@ def run_injection(
         )
 
     try:
-        from scapy.all import TCP, send
+        from scapy.layers.inet import TCP
+        from scapy.sendrecv import send
     except ImportError as exc:
         raise RuntimeError(
             "Scapy is required. Install it with: "

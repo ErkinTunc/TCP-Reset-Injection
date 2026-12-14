@@ -1,0 +1,5 @@
+client-1  | 16:24:16 INFO Connected: ('10.10.0.10', 47896) -> ('10.10.0.20', 9000)
+client-1  | 16:24:16 INFO Sent: PING 1
+client-1  | 16:24:16 INFO Received: ACK PING 1
+client-1  | 16:24:17 INFO Sent: PING 2
+client-1  | 16:24:20 ERROR Connection failed or interrupted: [Errno 104] Connection reset by peer

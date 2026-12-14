@@ -1,0 +1,6 @@
+client-1  | 16:25:44 INFO Connected: ('10.10.0.10', 60494) -> ('10.10.0.20', 9000)
+client-1  | 16:25:44 INFO Sent: PING 1
+client-1  | 16:25:44 INFO Received: ACK PING 1
+client-1  | 16:25:45 INFO Sent: PING 2
+client-1  | 16:25:53 INFO Received: ACK PING 2
+client-1  | 16:25:54 INFO Sent: PING 3

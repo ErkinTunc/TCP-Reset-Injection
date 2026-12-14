@@ -1,6 +1,6 @@
 # ============================================================
 # TCP Reset Injection Lab — Docker Compose
-# Isolated 10.10.0.0/24 network: server .20, client .10, observer .30
+# Isolated 10.10.0.0/24 network: server .20, client .10, observer/attacker .30
 # ============================================================
 
 # ------------------- SERVER (10.10.0.20) -------------------
@@ -10,6 +10,8 @@ services:
       context: .
       target: server-capture
     working_dir: /app
+    cap_add:
+      - NET_ADMIN
     volumes:
       - ./src:/app/src:ro
     command:
@@ -35,7 +37,9 @@ services:
 
 # ------------------- CLIENT (10.10.0.10) -------------------
   client:
-    image: python:3.12-slim
+    build:
+      context: .
+      target: client-capture
     working_dir: /app
     volumes:
       - ./src:/app/src:ro
@@ -55,13 +59,14 @@ services:
     networks:
       lab:
         ipv4_address: 10.10.0.10
-
 # ------------------- OBSERVER / ATTACKER (10.10.0.30) -------------------
   observer:
     build:
       context: .
       target: observer
     working_dir: /app
+    cap_add:
+      - NET_RAW                       # explicite pour Scapy (déjà par défaut)
     volumes:
       - ./src:/app/src:ro
     command: ["sleep", "infinity"]

@@ -81,16 +81,13 @@ No. TLS protects application data but relies on the underlying TCP connection. A
 
 ## 6. Expected Results
 
-<div align="center">
-
-| Scenario | Expected Result |
-|---|---|
-| Normal communication | Continuous data exchange |
-| Graceful termination | Orderly connection closure |
-| Abortive termination | Abrupt connection closure |
-| Forged reset scenario | Possible interruption of communication |
-
-</div>
+| Scenario | Expected Result | Verified |
+|---|---|---|
+| Normal communication | Continuous data exchange | Yes |
+| Graceful termination | Orderly connection closure | Yes |
+| Abortive termination | Abrupt connection closure | Yes |
+| Forged reset — `seq = RCV.NXT` | Client interrupted (`ConnectionResetError`) | Yes (expected) |
+| Forged reset — `seq ≠ RCV.NXT` | RST ignored (RFC 5961), connection preserved | Yes (wrong) |
 
 ## Conclusion
 

@@ -55,7 +55,8 @@ The following captures are provided for packet analysis:
 | Graceful termination | [PCAPNG](captures/02-graceful-tcp-termination.pcapng) | Available |
 | Abortive termination | [PCAP](captures/03-abortive-tcp-termination.pcap) | Available |
 | Normal Docker communication | [PCAP](captures/04-docker-normal-tcp-communication.pcap) | Available |
-| Forged reset | Not available | Not independently verified |
+| Forged reset — expected seq | [PCAPNG](captures/05-forged-reset-expected.pcapng) | Available |
+| Forged reset — wrong seq    | [PCAPNG](captures/05-forged-reset-wrong.pcapng)    | Available |
 
 </div>
 
@@ -65,7 +66,29 @@ The Docker healthcheck verifies the TCP listening state. Application logs are us
 
 The presence of an RST segment does not establish that a forged reset attack occurred.
 
-## 6. Conclusion
+## 6. Forged Reset Scenarios
+
+Both scenarios were produced with `scripts/demo_injection.sh`. The script
+delays the server egress by 8 s with `tc netem` so the client's `RCV.NXT`
+stays stable while the forged RST is sent.
+
+### 6.1 `expected` — seq = RCV.NXT
+
+| Observation | Result |
+|---|---|
+| Client log | `ERROR Connection failed or interrupted: [Errno 104] Connection reset by peer` |
+| Server log | blocked in `readline()`, no further PING received |
+| Client capture | RST with `ip.src == 10.10.0.20`, `seq == 1882737843`, `tcp.flags.reset == 1` |
+
+### 6.2 `wrong` — seq = RCV.NXT + 1
+
+| Observation | Result |
+|---|---|
+| Client log | `Sent: PING n` / `Received: ACK PING n` continues |
+| Server log | unaffected |
+| Client capture | RST with `ip.src == 10.10.0.20`, `seq == 1822463222` (+1), ignored |
+
+## 7. Conclusion
 
 The Docker environment and normal TCP communication were successfully validated. Automated tests also passed.
 
