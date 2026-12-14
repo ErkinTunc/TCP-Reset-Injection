@@ -12,6 +12,23 @@ The initial TCP healthcheck opened additional connections while the server was h
 
 The healthcheck was updated to inspect the TCP listening state without opening additional connections.
 
+The client uses the `server-capture` image target so `tcpdump` is available inside the isolated lab without installing packages at runtime.
+
+On the Docker bridge, a unicast Ethernet frame addressed to the client's MAC is forwarded to the client's bridge port, not delivered to the server's `eth0`. Capture on the client while sending the test segment from the observer. In PowerShell, run:
+
+```powershell
+docker compose up -d --build client
+docker compose exec -T client tcpdump -i eth0 -nn -e -vv -w /tmp/client-eth0.pcap
+```
+
+Stop the capture with `Ctrl+C` after sending the segment, then inspect captured TCP packets:
+
+```powershell
+docker compose exec -T client tcpdump -nn -e -vv -r /tmp/client-eth0.pcap tcp
+```
+
+The Ethernet headers (`-e`) show the destination MAC. Find the test segment using its expected source/destination addresses, ports, flags, and sequence values. Its presence confirms that it reached the client's interface; its absence means the segment was not captured there.
+
 <div align="center">
 
 | Validation | Result |
