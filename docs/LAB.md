@@ -32,6 +32,8 @@ docker compose ps
 
 ## 2. Normal TCP Communication
 
+Baseline packet capture is performed using `docker compose exec server tcpdump -i eth0 ...`, not on the observer container.
+
 Display the application logs:
 
 ```bash

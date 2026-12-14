@@ -11,10 +11,10 @@ The lab runs inside an isolated Docker network managed by Docker Compose.
 
 <div align="center">
 
-| Service | Role |
-|---|---|
-| Client | Sends periodic messages. |
-| Server | Receives messages and sends responses. |
+| Service  | Role                                             |
+| -------- | ------------------------------------------------ |
+| Client   | Sends periodic messages.                         |
+| Server   | Receives messages and sends responses.           |
 | Observer | Provides a separate environment for observation. |
 
 </div>
@@ -46,7 +46,7 @@ Application logs and Wireshark captures are used to analyze TCP communication an
 
 Packet captures are available in [captures/](captures/).
 
-The observer does not automatically have access to all network traffic.
+The observer does not automatically have access to all network traffic. It cannot see unicast client-server traffic on the Docker bridge. Baseline packet capture is therefore performed on the server container's `eth0` interface using `tcpdump`.
 
 ## Related Documentation
 

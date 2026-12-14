@@ -26,6 +26,8 @@ The healthcheck was updated to inspect the TCP listening state without opening a
 
 </div>
 
+Packets captured: 27, dropped: 0.
+
 ## 3. Application Logs
 
 The client and server successfully exchanged messages after the healthcheck correction.
@@ -52,6 +54,7 @@ The following captures are provided for packet analysis:
 | Normal communication | [PCAPNG](captures/01-normal-tcp-communication.pcapng) | Available |
 | Graceful termination | [PCAPNG](captures/02-graceful-tcp-termination.pcapng) | Available |
 | Abortive termination | [PCAP](captures/03-abortive-tcp-termination.pcap) | Available |
+| Normal Docker communication | [PCAP](captures/04-docker-normal-tcp-communication.pcap) | Available |
 | Forged reset | Not available | Not independently verified |
 
 </div>

@@ -32,6 +32,8 @@ git clone https://github.com/ErkinTunc/TCP-Reset-Injection.git
 cd TCP-Reset-Injection
 ```
 
+The lab network uses `internal: true`, which blocks internet access from running containers, so run `docker compose build` once with internet access before using the lab offline.
+
 Follow the [Lab Guide](docs/LAB.md).
 
 ## Documentation
