@@ -35,7 +35,9 @@ services:
 
 # ------------------- CLIENT (10.10.0.10) -------------------
   client:
-    image: python:3.12-slim
+    build:
+      context: .
+      target: server-capture
     working_dir: /app
     volumes:
       - ./src:/app/src:ro
