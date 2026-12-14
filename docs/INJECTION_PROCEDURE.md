@@ -365,7 +365,7 @@ rm -f docs/captures/05-forged-reset-*.server.log
 ## 13. Produced Evidence
 After a successful run, the following files must exist:
 
-```bash
+```text
 docs/captures/
 ├── 05-forged-reset-expected.pcapng      ← RST accepted (seq = RCV.NXT)
 ├── 05-forged-reset-expected.client.log  ← "Connection reset by peer"
