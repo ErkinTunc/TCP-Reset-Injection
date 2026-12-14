@@ -3,7 +3,7 @@
 The project includes a graphical interface built with Tkinter to manage the client and server processes and display application logs.
 
 <div align="center">
-  <img src="imgs/dashboard.png" alt="TCP lab dashboard" width="850">
+  <img src="../imgs/dashboard.png" alt="TCP lab dashboard" width="850">
   <p><i>Dashboard running in local mode.</i></p>
 </div>
 
@@ -39,4 +39,4 @@ The interface uses the existing Python scripts as subprocesses.
 
 The dashboard is optional and does not replace Wireshark for packet analysis.
 
-For the Docker-based exercise, follow the [Lab Guide](LAB.md).
+For the Docker-based exercise, follow the [Lab Guide](../lab/lab-guide.md).

@@ -22,7 +22,7 @@ Capture 02 shows graceful termination with FIN; capture 03 shows abrupt terminat
 | Client reports a connection reset error? | Yes | No |
 | PING / ACK PING exchange continues? | No | Yes |
 
-The client logs and captures are linked in the [Lab Guide](LAB.md). These are the recorded results, not a guarantee of identical behavior on every system.
+The client logs and captures are linked in the [Lab Guide](lab-guide.md). These are the recorded results, not a guarantee of identical behavior on every system.
 
 **Q4. Does every received RST terminate a TCP connection?**
 
@@ -51,4 +51,4 @@ Availability: an accepted forged reset interrupts communication. It does not by 
 
 ## Further reading
 
-[Experimental Validation](validation.md) | [Security Analysis](security_analysis.md) | [RFC 9293](https://www.rfc-editor.org/rfc/rfc9293.html) | [RFC 5961](https://www.rfc-editor.org/rfc/rfc5961.html)
+[Experimental Validation](../technical/experimental-validation.md) | [Security Analysis](../technical/security-analysis.md) | [RFC 9293](https://www.rfc-editor.org/rfc/rfc9293.html) | [RFC 5961](https://www.rfc-editor.org/rfc/rfc5961.html)

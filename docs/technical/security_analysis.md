@@ -7,7 +7,7 @@ TCP uses FIN for graceful connection termination and RST for abrupt termination.
 A legitimate RST can occur because of an application error or an aborted connection. A forged RST can be used to interrupt an established connection.
 
 <div align="center">
-  <img src="imgs/fin-vs-rst.svg" alt="FIN and RST comparison" width="750">
+  <img src="../imgs/fin-vs-rst.svg" alt="FIN and RST comparison" width="750">
   <p><i>Graceful termination compared to abrupt termination.</i></p>
 </div>
 

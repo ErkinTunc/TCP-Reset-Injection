@@ -16,7 +16,7 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-For the Docker-based lab, follow the [Lab Guide](LAB.md).
+For the Docker-based lab, follow the [Lab Guide](../lab/lab-guide.md).
 
 ## Project Structure
 
@@ -47,7 +47,7 @@ python -m unittest discover -s tests -v
 
 GitHub Actions runs the automated tests on pushes and pull requests to the `main` branch.
 
-The workflow is defined in [main.yml](../.github/workflows/main.yml).
+The workflow is defined in [main.yml](../../.github/workflows/main.yml).
 
 ## Troubleshooting
 

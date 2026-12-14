@@ -3,7 +3,7 @@
 The lab runs inside an isolated Docker network managed by Docker Compose.
 
 <div align="center">
-  <img src="imgs/docker-architecture.svg" alt="Docker lab architecture" width="750">
+  <img src="../imgs/docker-architecture.svg" alt="Docker lab architecture" width="750">
   <p><i>Docker laboratory architecture.</i></p>
 </div>
 
@@ -44,11 +44,12 @@ Server: ACK PING 2
 
 Application logs and Wireshark captures are used to analyze TCP communication and connection termination.
 
-Packet captures are available in [captures/](captures/).
+Packet captures are available in [captures/](../captures/).
 
 The observer does not automatically have access to all network traffic. It cannot see unicast client-server traffic on the Docker bridge. Baseline packet capture is therefore performed on the server container's `eth0` interface using `tcpdump`.
 
+
 ## Related Documentation
 
-- [Lab Guide](LAB.md)
-- [Security Analysis](security_analysis.md)
+- [Lab Guide](../lab/lab-guide.md)
+- [Security Analysis](security-analysis.md)

@@ -10,13 +10,13 @@ Install [Wireshark](https://www.wireshark.org/download.html) and have the [proje
 
 
 <div align="center">
-  <img src="imgs/docker-architecture.svg" alt="Docker lab architecture" width="650">
+  <img src="../imgs/docker-architecture.svg" alt="Docker lab architecture" width="650">
   <p><i>The client, server and observer used in the recorded experiments.</i></p>
 </div>
 
 ## 1. Get familiar with Wireshark (1 min)
 
-Open [01 - Normal TCP communication](captures/01-normal-tcp-communication.pcapng) with **File > Open**. Type `tcp` into the display filter bar at the top and press Enter.
+Open [01 - Normal TCP communication](../captures/01-normal-tcp-communication.pcapng) with **File > Open**. Type `tcp` into the display filter bar at the top and press Enter.
 
 **Tip:** The upper pane lists packets in time order. Select one to see its details in the middle pane. Expand **Transmission Control Protocol** to find flags, ports and payload length. The filter only changes what is displayed, not the capture itself.
 
@@ -26,7 +26,7 @@ Look for the beginning of a TCP connection. The Info column shows flag names in 
 
 
 <div align="center">
-  <img src="imgs/tcp-handshake.png" alt="TCP handshake in Wireshark" width="850">
+  <img src="../imgs/tcp-handshake.png" alt="TCP handshake in Wireshark" width="850">
   <p><i>Example capture: locate the Info column and the TCP flags.</i></p>
 </div>
 
@@ -38,14 +38,14 @@ Look for the beginning of a TCP connection. The Info column shows flag names in 
 
 ## 3. Closing a connection (2 min)
 
-Open [02 - Graceful termination](captures/02-graceful-tcp-termination.pcapng) and [03 - Abortive termination](captures/03-abortive-tcp-termination.pcap), one at a time. Look near the end of each capture. You can use these display filters:
+Open [02 - Graceful termination](../captures/02-graceful-tcp-termination.pcapng) and [03 - Abortive termination](../captures/03-abortive-tcp-termination.pcap), one at a time. Look near the end of each capture. You can use these display filters:
 
 - `tcp.flags.fin == 1` to find FIN segments.
 - `tcp.flags.reset == 1` to find RST segments.
 
 
 <div align="center">
-  <img src="imgs/graceful-termination.png" alt="Graceful TCP termination in Wireshark" width="850">
+  <img src="../imgs/graceful-termination.png" alt="Graceful TCP termination in Wireshark" width="850">
   <p><i>Example of a normal connection closure in Wireshark.</i></p>
 </div>
 
@@ -59,14 +59,14 @@ A forged reset is a TCP segment that appears to come from an endpoint but was ge
 
 
 <div align="center">
-  <img src="imgs/docker-logs.png" alt="Client and server application logs" width="650">
+  <img src="../imgs/docker-logs.png" alt="Client and server application logs" width="650">
   <p><i>Example of normal PING / ACK PING messages before a reset.</i></p>
 </div>
 
 | Scenario | Open in Wireshark | Open as text |
 |---|---|---|
-| A | [Capture A](captures/05-forged-reset-expected.pcapng) | [Client log A](captures/05-forged-reset-expected.client.log) |
-| B | [Capture B](captures/05-forged-reset-wrong.pcapng) | [Client log B](captures/05-forged-reset-wrong.client.log) |
+| A | [Capture A](../captures/05-forged-reset-expected.pcapng) | [Client log A](../captures/05-forged-reset-expected.client.log) |
+| B | [Capture B](../captures/05-forged-reset-wrong.pcapng) | [Client log B](../captures/05-forged-reset-wrong.client.log) |
 
 For local files, scenario A uses `05-forged-reset-expected.*` and scenario B uses `05-forged-reset-wrong.*`.
 
@@ -96,16 +96,16 @@ For each capture, apply `tcp.flags.reset == 1` and check whether an RST is visib
 - **B2.** What might an application experience when its connection is reset? Tip: look at the client log from section 4.
 - **B3.** Can the RST flag alone prove that a reset was forged? Tip: legitimate TCP endpoints can also send resets.
 - **B4.** Does TLS prevent a TCP reset? Tip: distinguish protection of application data from maintenance of the transport connection.
-- **B5.** Name two protections against forged resets and explain their purpose. See [Security Analysis](security_analysis.md).
+- **B5.** Name two protections against forged resets and explain their purpose. See [Security Analysis](../technical/security-analysis.md).
 
-After answering, compare your observations with the [Lab Correction](CORRECTION.md).
+After answering, compare your observations with the [Lab Correction](lab-correction.md).
 
 ## Optional - Live Docker demonstration
 
 The screenshot below shows the service status during a previous Docker run. This demonstration is separate from the 10-minute capture analysis.
 
 <div align="center">
-  <img src="imgs/docker-services.png" alt="Docker service status" width="750">
+  <img src="../imgs/docker-services.png" alt="Docker service status" width="750">
   <p><i>Example of the running laboratory services.</i></p>
 </div>
 

@@ -23,7 +23,7 @@ The project includes a TCP client and server, an isolated Docker environment, a 
 git clone https://github.com/ErkinTunc/TCP-Reset-Injection.git
 ```
 
-Install Wireshark and obtain the project before the session. Start with the [Lab Guide](docs/LAB.md): five guided questions, followed by optional bonus questions. The recorded captures and logs are sufficient to complete the exercise; Docker and Python are not required for the 10-minute student session.
+Install Wireshark and obtain the project before the session. Start with the [Lab Guide](docs/lab/lab-guide.md): five guided questions, followed by optional bonus questions. The recorded captures and logs are sufficient to complete the exercise; Docker and Python are not required for the 10-minute student session.
 
 ## Optional live lab
 
@@ -41,14 +41,15 @@ The running containers use an internal Docker network. Stop the lab with `docker
 
 | Document | Content |
 |---|---|
-| [Lab Guide](docs/LAB.md) | Student exercises |
-| [PDF Lab Guide](docs/tcp-reset-injection-lab-guide.pdf) | Printable version |
-| [Lab Correction](docs/CORRECTION.md) | Answers and expected observations |
-| [Experimental Validation](docs/validation.md) | Test results, captures and limitations |
-| [Architecture](docs/architecture.md) | Services and Docker network |
-| [Security Analysis](docs/security_analysis.md) | Security impact and protections |
-| [Development Guide](docs/DEVELOPMENT.md) | Local setup and automated tests |
-| [Dashboard](docs/dashboard.md) | Optional graphical interface |
+| [Lab Guide](docs/lab/lab-guide.md) | Student exercises |
+| [PDF Lab Guide](docs/lab/lab-guide-en.pdf) | Printable version |
+| [Lab Correction](docs/lab/lab-correction.md) | Answers and expected observations |
+| [Fiche projet (FR)](docs/submission/fiche-projet-fr.pdf) | Academic submission |
+| [Experimental Validation](docs/technical/experimental-validation.md) | Test results, captures and limitations |
+| [Architecture](docs/technical/architecture.md) | Services and Docker network |
+| [Security Analysis](docs/technical/security-analysis.md) | Security impact and protections |
+| [Development Guide](docs/technical/development.md) | Local setup and automated tests |
+| [Dashboard](docs/technical/dashboard.md) | Optional graphical interface |
 
 ## Authors
 
