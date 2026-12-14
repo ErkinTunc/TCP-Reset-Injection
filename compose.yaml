@@ -1,4 +1,9 @@
+# ============================================================
+# TCP Reset Injection Lab — Docker Compose
+# Isolated 10.10.0.0/24 network: server .20, client .10, observer .30
+# ============================================================
 
+# ------------------- SERVER (10.10.0.20) -------------------
 services:
   server:
     image: python:3.12-slim
@@ -26,6 +31,7 @@ services:
       lab:
         ipv4_address: 10.10.0.20
 
+# ------------------- CLIENT (10.10.0.10) -------------------
   client:
     image: python:3.12-slim
     working_dir: /app
@@ -48,18 +54,21 @@ services:
       lab:
         ipv4_address: 10.10.0.10
 
+# ------------------- OBSERVER / ATTACKER (10.10.0.30) -------------------
   observer:
     build: .
     working_dir: /app
     volumes:
       - ./src:/app/src:ro
     command: ["sleep", "infinity"]
-    cap_drop:
-      - ALL
+    cap_add:
+      - NET_RAW
+      - NET_ADMIN
     networks:
       lab:
         ipv4_address: 10.10.0.30
 
+# ------------------- ISOLATED LAB NETWORK -------------------
 networks:
   lab:
     internal: true
