@@ -51,14 +51,14 @@ server-1 | INFO Received: PING 397
 | Graceful termination | [PCAPNG](captures/02-graceful-tcp-termination.pcapng) |
 | Abortive termination | [PCAP](captures/03-abortive-tcp-termination.pcap) |
 | Normal Docker communication | [PCAP](captures/04-docker-normal-tcp-communication.pcap) |
-| Forged reset — accepted in the recorded experiment | [PCAPNG](captures/05-forged-reset-expected.pcapng) |
-| Forged reset — connection preserved in the recorded experiment | [PCAPNG](captures/05-forged-reset-wrong.pcapng) |
+| Forged reset - accepted in the recorded experiment | [PCAPNG](captures/05-forged-reset-expected.pcapng) |
+| Forged reset - connection preserved in the recorded experiment | [PCAPNG](captures/05-forged-reset-wrong.pcapng) |
 
 ## 5. Recorded reset experiments
 
 Two reset experiments were documented in the isolated laboratory under controlled conditions.
 
-### Scenario A — connection interrupted
+### Scenario A - connection interrupted
 
 | Source | Reported observation |
 |---|---|
@@ -68,7 +68,7 @@ Two reset experiments were documented in the isolated laboratory under controlle
 
 The client reports a reset error and normal communication stops.
 
-### Scenario B — connection preserved
+### Scenario B - connection preserved
 
 | Source | Reported observation |
 |---|---|

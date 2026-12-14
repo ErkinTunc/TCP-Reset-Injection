@@ -1,4 +1,4 @@
-# Lab Correction — TCP Reset Injection
+# Lab Correction - TCP Reset Injection
 
 ## 1. Environment setup
 
@@ -77,7 +77,7 @@ No. TLS protects application data but relies on the transport connection. A rese
 
 ## References
 
-- [RFC 9293 — TCP](https://www.rfc-editor.org/rfc/rfc9293.html)
-- [RFC 5961 — TCP robustness](https://www.rfc-editor.org/rfc/rfc5961.html)
+- [RFC 9293 - TCP](https://www.rfc-editor.org/rfc/rfc9293.html)
+- [RFC 5961 - TCP robustness](https://www.rfc-editor.org/rfc/rfc5961.html)
 - [Security Analysis](security_analysis.md)
 - [Lab Guide](LAB.md)

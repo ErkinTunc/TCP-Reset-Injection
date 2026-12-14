@@ -1,7 +1,7 @@
 # TCP Reset Injection
 
-M1 Computer Science — Network Security  
-ISIMA / Université Clermont Auvergne — 2026–2027
+M1 Computer Science - Network Security  
+ISIMA / Université Clermont Auvergne - 2026-2027
 
 ## About the lab
 
@@ -54,8 +54,8 @@ Start with the [Lab Guide](docs/LAB.md). It covers normal TCP communication, con
 
 ## References
 
-- [RFC 9293 — Transmission Control Protocol](https://www.rfc-editor.org/rfc/rfc9293.html)
-- [RFC 5961 — Improving TCP's Robustness to Blind In-Window Attacks](https://www.rfc-editor.org/rfc/rfc5961.html)
+- [RFC 9293 - Transmission Control Protocol](https://www.rfc-editor.org/rfc/rfc9293.html)
+- [RFC 5961 - Improving TCP's Robustness to Blind In-Window Attacks](https://www.rfc-editor.org/rfc/rfc5961.html)
 
 ## License
 
